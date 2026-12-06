@@ -9,7 +9,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
-
+import com.drvvdev.habittracker.mapper.HabitMapper;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -19,8 +19,10 @@ import java.util.List;
 public class HabitService {
     private static final Logger log = LoggerFactory.getLogger(HabitService.class);
     private final HabitRepository habitRepository;
-    public HabitService(HabitRepository habitRepository) {
+    private final HabitMapper habitMapper;
+    public HabitService(HabitRepository habitRepository, HabitMapper habitMapper) {
         this.habitRepository = habitRepository;
+        this.habitMapper = habitMapper;
     }
 
 
@@ -28,7 +30,7 @@ public class HabitService {
     public List<HabitResponse> getHabits() {
         ArrayList <HabitResponse> responses = new ArrayList<>();
         for (Habit habit : habitRepository.findAll()) {
-            responses.add(toResponse(habit));
+            responses.add(habitMapper.toResponse(habit));
         }
         return responses;
     }
@@ -43,14 +45,14 @@ public class HabitService {
         newhabit.setCreatedAt(LocalDateTime.now());
         habitRepository.save(newhabit);
         log.info("создана привычка с айди {}", newhabit.getId());
-        return toResponse(newhabit);
+        return habitMapper.toResponse(newhabit);
     }
 
     public HabitResponse getHabitById(Long id) {
         Habit habit = habitRepository.findById(id).orElseThrow(() -> new  ResponseStatusException(HttpStatus.NOT_FOUND));
 
 
-        return toResponse(habit);
+        return habitMapper.toResponse(habit);
     }
 
     public void deleteHabit(Long id) {
@@ -70,17 +72,7 @@ public class HabitService {
         existingHabit.setTarget(habit.getTarget());
         habitRepository.save(existingHabit);
         log.info("привычка обновлена с айди {}",id);
-        return toResponse(existingHabit);
-    }
-    private HabitResponse toResponse(Habit habit) {
-        HabitResponse habitResponse = new HabitResponse();
-        habitResponse.setDescription(habit.getDescription());
-        habitResponse.setTarget(habit.getTarget());
-        habitResponse.setId(habit.getId());
-        habitResponse.setName(habit.getName());
-        habitResponse.setCreatedAt(habit.getCreatedAt());
-        return habitResponse;
-
+        return habitMapper.toResponse(existingHabit);
     }
 }
 

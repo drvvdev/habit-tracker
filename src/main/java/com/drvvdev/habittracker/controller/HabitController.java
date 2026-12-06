@@ -6,15 +6,17 @@ import com.drvvdev.habittracker.service.HabitService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-
+import com.drvvdev.habittracker.service.StatsService;
 import java.util.List;
+import com.drvvdev.habittracker.dto.StatsResponse;
 
 @RestController
 @RequestMapping ("/api/habits")
 public class HabitController {
 private final HabitService habitService;
-
-    public HabitController(HabitService habitService) {
+private final StatsService statsService;
+    public HabitController(HabitService habitService,StatsService statsService) {
+        this.statsService = statsService;
         this.habitService = habitService;
     }
 
@@ -41,10 +43,15 @@ private final HabitService habitService;
     @PutMapping("/{id}")
     public HabitResponse updateHabit(@PathVariable Long id,@Valid @RequestBody HabitRequest habit) {
        return habitService.updateHabit(id, habit);
-
-
-
     }
-
+    @GetMapping("/{id}/stats")
+    public StatsResponse getHabitStats(@PathVariable Long id) {
+        StatsResponse response = new StatsResponse();
+        response.setBestStreak(statsService.getBestStreak(id));
+        response.setCompletionRate(statsService.getCompletionRate(id));
+        response.setCurrentStreak(statsService.getCurrentStreak(id));
+        response.setTotalCompletions(statsService.getTotalCompletions(id));
+        return response;
+    }
     }
 

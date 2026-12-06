@@ -1,11 +1,16 @@
 package com.drvvdev.habittracker.entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.JoinColumn;
+
+
+
+
 @Entity
 public class Habit {
     @Id
@@ -15,6 +20,20 @@ public class Habit {
     private String description;
     private Integer target;
     private LocalDateTime createdAt;
+    @OneToMany(mappedBy = "habit")
+    private List<Record> records = new ArrayList<>();
+    @ManyToOne
+    @JoinColumn(name = "user_id")
+    private User user;
+
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
+    }
+
     public Habit() {
     }
     public String getName() {

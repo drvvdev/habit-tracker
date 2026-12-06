@@ -4,6 +4,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.PathVariable;
+import com.drvvdev.habittracker.dto.DailyStatsResponse;
+import com.drvvdev.habittracker.dto.WeeklyStatsResponse;
 
 @RestController
 @RequestMapping("/api/stats")
@@ -27,5 +29,13 @@ public class StatsController {
     @GetMapping ("/{habitId}/completion-rate")
     public double getCompletionRate(@PathVariable Long habitId) {
         return statsService.getCompletionRate(habitId);
+    }
+    @GetMapping ("/daily")
+    public DailyStatsResponse getDailyStats() {
+        return statsService.getDailyStats();
+    }
+    @GetMapping ("/week")
+    public WeeklyStatsResponse getWeeklyStats() {
+        return statsService.getWeeklyStats();
     }
 }

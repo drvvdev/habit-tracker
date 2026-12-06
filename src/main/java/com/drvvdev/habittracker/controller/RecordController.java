@@ -7,19 +7,19 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/records")
+@RequestMapping("/api/habits")
 public class RecordController {
     private final RecordService recordService;
 
     public RecordController(RecordService recordService) {
         this.recordService = recordService;
     }
-    @PostMapping
-    public RecordResponse createRecord(@RequestParam Long habitId) {
+    @PostMapping("/{habitId}/records")
+    public RecordResponse createRecord(@PathVariable Long habitId) {
         return recordService.createRecord( habitId);
         }
-    @GetMapping
-    public List<RecordResponse> getRecords(@RequestParam Long habitId) {
+    @GetMapping("/{habitId}/records")
+    public List<RecordResponse> getRecords(@PathVariable Long habitId) {
         return recordService.getRecords(habitId);
 
     }

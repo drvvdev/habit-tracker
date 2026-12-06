@@ -1,5 +1,7 @@
 package com.drvvdev.habittracker.service;
 
+import com.drvvdev.habittracker.dto.WeeklyDayResponse;
+import com.drvvdev.habittracker.dto.WeeklyStatsResponse;
 import com.drvvdev.habittracker.repository.HabitRepository;
 import com.drvvdev.habittracker.repository.RecordRepository;
 import org.springframework.stereotype.Service;
@@ -12,7 +14,11 @@ import java.util.HashSet;
 import java.util.TreeSet;
 import com.drvvdev.habittracker.entity.Habit;
 import java.time.temporal.ChronoUnit;
-
+import com.drvvdev.habittracker.dto.DailyStatsResponse;
+import java.util.ArrayList;
+import com.drvvdev.habittracker.dto.DailyHabitResponse;
+import java.time.LocalDate;
+import java.time.DayOfWeek;
 
 @Service
 public class StatsService {
@@ -95,7 +101,57 @@ public class StatsService {
         }
         return completedDates.size() * 100.0 / totalDays;
     }
-}
+    public DailyStatsResponse getDailyStats() {
+        List<Habit> habits = habitRepository.findAll();
+        List<Record> records = recordRepository.findAll();
+        LocalDate today = LocalDate.now();
+        ArrayList<DailyHabitResponse> dailyHabits = new ArrayList<>();
+        for (Habit habit: habits) {
+            DailyHabitResponse dailyHabit = new DailyHabitResponse();
+            dailyHabit.setId(habit.getId());
+            dailyHabit.setName(habit.getName());
+            for (Record record : records) {
+                if (record.getHabitId().equals(habit.getId()) &&
+                        record.getDate().equals(today)) {
+                    dailyHabit.setCompleted(true);
+                }
+
+            }
+            dailyHabits.add(dailyHabit);
+        }
+DailyStatsResponse response = new DailyStatsResponse();
+response.setDate(today);
+response.setHabits(dailyHabits);
+return response;
+    }
+    public WeeklyStatsResponse getWeeklyStats() {
+        List<Habit> habits = habitRepository.findAll();
+        List<Record> records = recordRepository.findAll();
+        LocalDate today = LocalDate.now();
+        LocalDate startOfWeek = today.with(DayOfWeek.MONDAY);
+        List<WeeklyDayResponse> week = new ArrayList<>();
+        for (int i = 0; i < 7; i++) {
+            LocalDate date = startOfWeek.plusDays(i);
+            WeeklyDayResponse day = new WeeklyDayResponse();
+            day.setDate(date);
+            day.setTotalCount(habits.size());
+            HashSet<Long> completedHabitIds = new HashSet<>();
+            for (Record record : records) {
+                if (record.getDate().equals(date)) {
+                    completedHabitIds.add(record.getHabitId());
+                }
+            }
+            day.setCompletedCount(completedHabitIds.size());
+            week.add(day);
+                }
+        WeeklyStatsResponse weeklyStatsResponse = new WeeklyStatsResponse();
+        weeklyStatsResponse.setWeek(week);
+        return weeklyStatsResponse;
+
+            }
+        }
+
+
 
 
 

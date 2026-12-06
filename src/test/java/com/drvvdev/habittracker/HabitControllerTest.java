@@ -8,14 +8,14 @@ import com.drvvdev.habittracker.service.HabitService;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
-
+import com.drvvdev.habittracker.mapper.HabitMapper;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.BeforeEach;
 import org.mockito.Mockito;
 import com.drvvdev.habittracker.repository.HabitRepository;
 import com.drvvdev.habittracker.entity.Habit;
-
+import com.drvvdev.habittracker.service.StatsService;
 import java.util.ArrayList;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicLong;
@@ -66,8 +66,10 @@ void setUp() {
             }
         return null; })
     .when(habitRepository).deleteById(Mockito.anyLong());
-    HabitService habitService = new HabitService(habitRepository);
-    habitController = new HabitController(habitService);
+    HabitService habitService = new HabitService(habitRepository, new HabitMapper());
+    StatsService statsService = Mockito.mock(StatsService.class);
+    habitController = new HabitController(habitService,statsService);
+
 }
     @Test
     public void shouldCreateHabit() {
