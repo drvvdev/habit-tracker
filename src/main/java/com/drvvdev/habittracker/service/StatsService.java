@@ -1,5 +1,7 @@
 package com.drvvdev.habittracker.service;
-
+import com.drvvdev.habittracker.entity.User;
+import com.drvvdev.habittracker.repository.UserRepository;
+import org.springframework.security.core.context.SecurityContextHolder;
 import com.drvvdev.habittracker.dto.WeeklyDayResponse;
 import com.drvvdev.habittracker.dto.WeeklyStatsResponse;
 import com.drvvdev.habittracker.repository.HabitRepository;
@@ -18,19 +20,27 @@ import com.drvvdev.habittracker.dto.DailyStatsResponse;
 import java.util.ArrayList;
 import com.drvvdev.habittracker.dto.DailyHabitResponse;
 import java.time.LocalDate;
+import com.drvvdev.habittracker.repository.UserRepository;
 import java.time.DayOfWeek;
 
 @Service
 public class StatsService {
     private final HabitRepository habitRepository;
     private final RecordRepository recordRepository;
+    private final HabitService habitService;
+    private final UserRepository userRepository;
 
-    public StatsService(HabitRepository habitRepository, RecordRepository recordRepository) {
+    public StatsService(HabitRepository habitRepository, RecordRepository recordRepository,
+                        HabitService habitService, UserRepository userRepository) {
         this.habitRepository = habitRepository;
         this.recordRepository = recordRepository;
+        this.habitService = habitService;
+        this.userRepository = userRepository;
+
     }
 
     public int getTotalCompletions(Long habitId) {
+        habitService.getHabitById(habitId);
         List<Record> records = recordRepository.findAll();
         int count = 0;
         for (Record record : records) {
@@ -42,6 +52,7 @@ public class StatsService {
     }
 
     public int getCurrentStreak(Long habitId) {
+        habitService.getHabitById(habitId);
         List<Record> records = recordRepository.findAll();
         int count = 0;
         LocalDate expectedDate = LocalDate.now();
@@ -58,6 +69,7 @@ public class StatsService {
         return count;
     }
     public int getBestStreak(Long habitId) {
+        habitService.getHabitById(habitId);
         int currentStreak = 0;
         int bestStreak = 0;
         List<Record> records = recordRepository.findAll();
@@ -81,12 +93,13 @@ public class StatsService {
             }
             if (currentStreak > bestStreak) {
                 bestStreak = currentStreak;
-                previousDate = date;
             }
+            previousDate = date;
         }
         return bestStreak;
     }
     public double getCompletionRate(Long habitId) {
+        habitService.getHabitById(habitId);
         Habit habit = habitRepository.findById(habitId).orElseThrow();
         LocalDate startDate = habit.getCreatedAt().toLocalDate();
        long totalDays = ChronoUnit.DAYS.between(startDate, LocalDate.now())+1;
@@ -102,7 +115,9 @@ public class StatsService {
         return completedDates.size() * 100.0 / totalDays;
     }
     public DailyStatsResponse getDailyStats() {
-        List<Habit> habits = habitRepository.findAll();
+       String username = SecurityContextHolder.getContext().getAuthentication().getName();
+      User user = userRepository.findByUsername(username).orElseThrow();
+        List<Habit> habits = habitRepository.findByUser(user);
         List<Record> records = recordRepository.findAll();
         LocalDate today = LocalDate.now();
         ArrayList<DailyHabitResponse> dailyHabits = new ArrayList<>();
@@ -125,7 +140,9 @@ response.setHabits(dailyHabits);
 return response;
     }
     public WeeklyStatsResponse getWeeklyStats() {
-        List<Habit> habits = habitRepository.findAll();
+        String username = SecurityContextHolder.getContext().getAuthentication().getName();
+        User user = userRepository.findByUsername(username).orElseThrow();
+        List<Habit> habits = habitRepository.findByUser(user);
         List<Record> records = recordRepository.findAll();
         LocalDate today = LocalDate.now();
         LocalDate startOfWeek = today.with(DayOfWeek.MONDAY);
@@ -138,7 +155,12 @@ return response;
             HashSet<Long> completedHabitIds = new HashSet<>();
             for (Record record : records) {
                 if (record.getDate().equals(date)) {
-                    completedHabitIds.add(record.getHabitId());
+                    for (Habit habit : habits) {
+                        if (habit.getId().equals(record.getHabitId())) {
+                            completedHabitIds.add(record.getHabitId());
+                        }
+                    }
+
                 }
             }
             day.setCompletedCount(completedHabitIds.size());

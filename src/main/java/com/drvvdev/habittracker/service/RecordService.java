@@ -12,13 +12,16 @@ import java.util.List;
 @Service
 public class RecordService {
     private final RecordRepository recordRepository;
+    private final HabitService habitService;
 
 
-   public RecordService(RecordRepository recordRepository) {this.recordRepository = recordRepository;
+   public RecordService(RecordRepository recordRepository, HabitService habitService)
+   {this.recordRepository = recordRepository;
+       this.habitService = habitService;
    }
    public RecordResponse createRecord (Long habitId) {
+       habitService.getHabitById(habitId);
        Record newRecord = new Record();
-
        newRecord.setHabitId(habitId);
        newRecord.setDate(LocalDate.now());
        recordRepository.save(newRecord);
@@ -29,6 +32,7 @@ public class RecordService {
        return recordResponse;
    }
    public List<RecordResponse> getRecords(Long habitId) {
+       habitService.getHabitById(habitId);
        ArrayList<RecordResponse> responses = new ArrayList<>();
        for (Record record: recordRepository.findAll()) {
            if (record.getHabitId().equals(habitId)) {
