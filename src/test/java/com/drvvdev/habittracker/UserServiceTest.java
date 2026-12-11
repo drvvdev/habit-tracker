@@ -6,6 +6,7 @@ import com.drvvdev.habittracker.service.UserService;
 import io.jsonwebtoken.security.Password;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.springframework.web.server.ResponseStatusException;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -71,7 +72,7 @@ public class UserServiceTest {
         authRequest.setPassword("ог буда питух");
         authRequest.setEmail("test@example.com");
         authRequest.setUsername("testuser");
-        Assertions.assertThrows(IllegalArgumentException.class, () -> userService.login(authRequest));
+        Assertions.assertThrows(ResponseStatusException.class, () -> userService.login(authRequest));
     }
 
     }

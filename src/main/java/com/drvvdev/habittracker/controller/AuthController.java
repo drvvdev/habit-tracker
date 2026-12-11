@@ -6,6 +6,7 @@ import com.drvvdev.habittracker.service.UserService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.HttpStatus;
+import jakarta.validation.Valid;
 import com.drvvdev.habittracker.dto.AuthResponse;
 import com.drvvdev.habittracker.entity.User;
 import com.drvvdev.habittracker.service.JwtService;
@@ -20,7 +21,8 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<Void> register(@RequestBody AuthRequest request) {
+
+    public ResponseEntity<Void> register   (@Valid @RequestBody AuthRequest request) {
         userService.register(request);
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }

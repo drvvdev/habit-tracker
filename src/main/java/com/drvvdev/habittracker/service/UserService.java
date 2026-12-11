@@ -1,5 +1,6 @@
 package com.drvvdev.habittracker.service;
-
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import com.drvvdev.habittracker.repository.UserRepository;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -27,9 +28,9 @@ public class UserService {
         }
         public User login(AuthRequest request) {
         User user = userRepository.findByUsername(request.getUsername())
-                .orElseThrow(() -> new IllegalArgumentException("username aint found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid credentials"));
         if (!passwordEncoder.matches(request.getPassword(),user.getPassword())) {
-            throw  new IllegalArgumentException("Invalid credentials");
+            throw  new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid credentials");
         }
         return user;
         }
