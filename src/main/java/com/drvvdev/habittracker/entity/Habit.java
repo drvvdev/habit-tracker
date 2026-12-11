@@ -20,7 +20,7 @@ public class Habit {
     private String description;
     private Integer target;
     private LocalDateTime createdAt;
-    @OneToMany(mappedBy = "habit")
+    @OneToMany(mappedBy = "habit", cascade = CascadeType.REMOVE)
     private List<Record> records = new ArrayList<>();
     @ManyToOne
     @JoinColumn(name = "user_id")
